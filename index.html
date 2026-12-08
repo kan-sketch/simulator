@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>初期費用シミュレーター</title>
+<meta name="claude:search" content="賃貸物件の初期費用を自動計算するシミュレーター。賃料・管理費・敷金・礼金などを入力すると、仲介手数料・火災保険・保証会社費用を含めた総額を即座に表示する電卓ツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FAFAF7;
+  --card: #FFFFFF;
+  --accent: #C4764E;
+  --accent-light: #F5EDE7;
+  --text: #2C2B28;
+  --text-sub: #7A7872;
+  --border: #E8E6E0;
+  --total-bg: #C4764E;
+  --total-text: #FFFFFF;
+  --font: 'Noto Sans JP', sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1C1B18;
+    --card: #2A2924;
+    --accent: #D4956E;
+    --accent-light: #3A3028;
+    --text: #E8E6E0;
+    --text-sub: #A09E96;
+    --border: #3E3D38;
+    --total-bg: #D4956E;
+    --total-text: #1C1B18;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1C1B18;
+  --card: #2A2924;
+  --accent: #D4956E;
+  --accent-light: #3A3028;
+  --text: #E8E6E0;
+  --text-sub: #A09E96;
+  --border: #3E3D38;
+  --total-bg: #D4956E;
+  --total-text: #1C1B18;
+  color-scheme: dark;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100%;
+  padding: 0 0 40px;
+}
+.header {
+  background: var(--accent);
+  color: #fff;
+  text-align: center;
+  padding: 28px 16px 24px;
+}
+.header h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.header .property-name {
+  font-size: 15px;
+  font-weight: 400;
+  margin-top: 6px;
+  opacity: 0.92;
+}
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-top: 20px;
+  overflow: hidden;
+}
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 14px 16px 0;
+  letter-spacing: 0.04em;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+}
+.row:last-child { border-bottom: none; }
+.row label {
+  font-size: 14px;
+  color: var(--text);
+  flex-shrink: 0;
+  min-width: 0;
+}
+.row .sub {
+  font-size: 11px;
+  color: var(--text-sub);
+  display: block;
+}
+.row .input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.row input[type="number"] {
+  width: 100px;
+  text-align: right;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 15px;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  -moz-appearance: textfield;
+}
+.row input[type="number"]::-webkit-inner-spin-button,
+.row input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+.row input[type="number"]:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.row .unit {
+  font-size: 13px;
+  color: var(--text-sub);
+  min-width: 24px;
+}
+.row .value {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.row .formula {
+  font-size: 11px;
+  color: var(--text-sub);
+  display: block;
+  text-align: right;
+}
+.total-section {
+  background: var(--total-bg);
+  border-radius: 12px;
+  margin-top: 20px;
+  padding: 20px 16px;
+  text-align: center;
+}
+.total-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--total-text);
+  opacity: 0.85;
+}
+.total-amount {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--total-text);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.total-amount .yen {
+  font-size: 18px;
+  font-weight: 500;
+}
+.note {
+  margin-top: 16px;
+  padding: 12px 16px;
+  font-size: 12px;
+  color: var(--text-sub);
+  line-height: 1.6;
+}
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.breakdown-row:last-child { border-bottom: none; }
+.breakdown-row .label-col {
+  flex: 1;
+  min-width: 0;
+}
+.breakdown-row .label-col .name {
+  font-size: 14px;
+  color: var(--text);
+}
+.breakdown-row .label-col .detail {
+  font-size: 11px;
+  color: var(--text-sub);
+}
+.breakdown-row .amount {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+  flex-shrink: 0;
+  padding-left: 12px;
+}
+.contact-bar {
+  margin-top: 24px;
+  text-align: center;
+}
+.contact-bar a {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 12px 32px;
+  border-radius: 8px;
+  letter-spacing: 0.03em;
+}
+.powered {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 11px;
+  color: var(--text-sub);
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>初期費用シミュレーター</h1>
+  <div class="property-name" id="propertyLabel"></div>
+</div>
+
+<div class="container">
+
+  <div class="section">
+    <div class="section-title">物件条件</div>
+    <div class="row">
+      <label for="rent">賃料</label>
+      <div class="input-wrap">
+        <input type="number" id="rent" value="50000" min="0" step="1000">
+        <span class="unit">円</span>
+      </div>
+    </div>
+    <div class="row">
+      <label for="admin">管理費</label>
+      <div class="input-wrap">
+        <input type="number" id="admin" value="3000" min="0" step="500">
+        <span class="unit">円</span>
+      </div>
+    </div>
+    <div class="row">
+      <label for="deposit">敷金</label>
+      <div class="input-wrap">
+        <input type="number" id="deposit" value="1" min="0" step="0.5" style="width:70px">
+        <span class="unit">ヶ月</span>
+      </div>
+    </div>
+    <div class="row">
+      <label for="keyMoney">礼金</label>
+      <div class="input-wrap">
+        <input type="number" id="keyMoney" value="0" min="0" step="0.5" style="width:70px">
+        <span class="unit">ヶ月</span>
+      </div>
+    </div>
+    <div class="row">
+      <label for="moveIn">入居予定日</label>
+      <div class="input-wrap">
+        <input type="date" id="moveIn" style="width:150px; border:1px solid var(--border); border-radius:6px; padding:6px 8px; font-size:14px; font-family:var(--font); background:var(--bg); color:var(--text);">
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">費用内訳</div>
+    <div class="breakdown-row" id="proRataRow" style="display:none">
+      <div class="label-col">
+        <div class="name">日割り家賃</div>
+        <div class="detail" id="proRataDetail"></div>
+      </div>
+      <div class="amount" id="proRataAmount">-</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="label-col">
+        <div class="name">前家賃</div>
+        <div class="detail" id="advanceDetail">賃料 + 管理費（1ヶ月分）</div>
+      </div>
+      <div class="amount" id="advanceRent">-</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="label-col">
+        <div class="name">敷金</div>
+        <div class="detail" id="depositDetail">賃料 × 1ヶ月</div>
+      </div>
+      <div class="amount" id="depositAmount">-</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="label-col">
+        <div class="name">礼金</div>
+        <div class="detail" id="keyDetail">賃料 × 0ヶ月</div>
+      </div>
+      <div class="amount" id="keyAmount">-</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="label-col">
+        <div class="name">仲介手数料</div>
+        <div class="detail">賃料 × 1.1ヶ月（税込）</div>
+      </div>
+      <div class="amount" id="brokerFee">-</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="label-col">
+        <div class="name">保証会社（初回保証料）</div>
+        <div class="detail">月額総額の50%</div>
+      </div>
+      <div class="amount" id="guaranteeFee">-</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="label-col">
+        <div class="name">火災保険</div>
+        <div class="detail">1,100円（初月分）</div>
+      </div>
+      <div class="amount" id="fireFee">-</div>
+    </div>
+    <div class="breakdown-row">
+      <div class="label-col">
+        <div class="name">24時間サポート</div>
+        <div class="detail">月額1,100円（初月分）</div>
+      </div>
+      <div class="amount" id="supportFee">-</div>
+    </div>
+  </div>
+
+  <div class="total-section">
+    <div class="total-label">初期費用の目安（税込）</div>
+    <div class="total-amount" id="totalAmount"><span class="yen">¥</span>-</div>
+  </div>
+
+  <div class="note">
+    ※ このシミュレーションは概算です。実際の初期費用は物件や契約条件により異なる場合があります。鍵交換費用等は含まれておりません。詳しくはお気軽にお問い合わせください。
+  </div>
+
+  <div class="contact-bar" id="contactBar" style="display:none">
+    <a id="contactLink" href="#">この物件について問い合わせる</a>
+  </div>
+
+  <div class="powered">フロンティアホーム 初期費用シミュレーター</div>
+
+</div>
+
+<script>
+(function() {
+  var params = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+
+  var rentInput = document.getElementById('rent');
+  var adminInput = document.getElementById('admin');
+  var depositInput = document.getElementById('deposit');
+  var keyInput = document.getElementById('keyMoney');
+  var moveInInput = document.getElementById('moveIn');
+  var label = document.getElementById('propertyLabel');
+  var contactBar = document.getElementById('contactBar');
+  var contactLink = document.getElementById('contactLink');
+
+  if (params.get('rent')) rentInput.value = params.get('rent');
+  if (params.get('admin')) adminInput.value = params.get('admin');
+  if (params.get('deposit')) depositInput.value = params.get('deposit');
+  if (params.get('key')) keyInput.value = params.get('key');
+  var name = params.get('name');
+  var room = params.get('room');
+  if (name) {
+    var decoded = decodeURIComponent(name);
+    var text = decoded;
+    if (room) text += ' ' + decodeURIComponent(room);
+    label.textContent = text;
+    contactLink.href = 'https://tadaima.house/inquiry/?title=' + encodeURIComponent(decoded + 'に興味があります');
+    contactBar.style.display = '';
+  } else {
+    label.textContent = '物件ごとの初期費用を概算できます';
+  }
+
+  function fmt(n) {
+    return '¥' + Math.floor(n).toLocaleString('ja-JP');
+  }
+
+  function calc() {
+    var rent = Number(rentInput.value) || 0;
+    var admin = Number(adminInput.value) || 0;
+    var dep = Number(depositInput.value) || 0;
+    var key = Number(keyInput.value) || 0;
+    var monthly = rent + admin;
+
+    var proRata = 0;
+    var proRataRow = document.getElementById('proRataRow');
+    var moveVal = moveInInput.value;
+    if (moveVal) {
+      var d = new Date(moveVal);
+      var dayOfMonth = d.getDate();
+      var daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      var remaining = daysInMonth - dayOfMonth + 1;
+      proRata = Math.floor(monthly / daysInMonth * remaining);
+      document.getElementById('proRataDetail').textContent =
+        (d.getMonth() + 1) + '/' + dayOfMonth + '〜' + (d.getMonth() + 1) + '/' + daysInMonth + '（' + remaining + '日分）';
+      document.getElementById('proRataAmount').textContent = fmt(proRata);
+      proRataRow.style.display = '';
+      document.getElementById('advanceDetail').textContent = '翌月分（賃料 + 管理費）';
+    } else {
+      proRataRow.style.display = 'none';
+      document.getElementById('advanceDetail').textContent = '賃料 + 管理費（1ヶ月分）';
+    }
+
+    var advanceRent = monthly;
+    var depositAmt = Math.floor(rent * dep);
+    var keyAmt = Math.floor(rent * key);
+    var broker = Math.floor(rent * 1.1);
+    var guarantee = Math.floor(monthly * 0.5);
+    var fire = 1100;
+    var support = 1100;
+
+    document.getElementById('advanceRent').textContent = fmt(advanceRent);
+    document.getElementById('depositAmount').textContent = fmt(depositAmt);
+    document.getElementById('depositDetail').textContent = '賃料 × ' + dep + 'ヶ月';
+    document.getElementById('keyAmount').textContent = fmt(keyAmt);
+    document.getElementById('keyDetail').textContent = '賃料 × ' + key + 'ヶ月';
+    document.getElementById('brokerFee').textContent = fmt(broker);
+    document.getElementById('guaranteeFee').textContent = fmt(guarantee);
+    document.getElementById('fireFee').textContent = fmt(fire);
+    document.getElementById('supportFee').textContent = fmt(support);
+
+    var total = proRata + advanceRent + depositAmt + keyAmt + broker + guarantee + fire + support;
+    document.getElementById('totalAmount').innerHTML =
+      '<span class="yen">¥</span>' + Math.floor(total).toLocaleString('ja-JP');
+  }
+
+  [rentInput, adminInput, depositInput, keyInput].forEach(function(el) {
+    el.addEventListener('input', calc);
+  });
+  moveInInput.addEventListener('change', calc);
+  calc();
+})();
+</script>
+</body>
+</html>
