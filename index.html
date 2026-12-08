@@ -256,28 +256,28 @@ body {
     <div class="row">
       <label for="rent">賃料</label>
       <div class="input-wrap">
-        <input type="number" id="rent" value="50000" min="0" step="1000" inputmode="numeric" pattern="[0-9]*">
+        <input type="number" id="rent" placeholder="50000" min="0" step="1000" inputmode="numeric" pattern="[0-9]*">
         <span class="unit">円</span>
       </div>
     </div>
     <div class="row">
       <label for="admin">管理費</label>
       <div class="input-wrap">
-        <input type="number" id="admin" value="3000" min="0" step="500" inputmode="numeric" pattern="[0-9]*">
+        <input type="number" id="admin" placeholder="3000" min="0" step="500" inputmode="numeric" pattern="[0-9]*">
         <span class="unit">円</span>
       </div>
     </div>
     <div class="row">
       <label for="deposit">敷金</label>
       <div class="input-wrap">
-        <input type="number" id="deposit" value="1" min="0" step="0.5" inputmode="decimal" style="width:70px">
+        <input type="number" id="deposit" placeholder="1" min="0" step="0.5" inputmode="decimal" style="width:70px">
         <span class="unit">ヶ月</span>
       </div>
     </div>
     <div class="row">
       <label for="keyMoney">礼金</label>
       <div class="input-wrap">
-        <input type="number" id="keyMoney" value="0" min="0" step="0.5" inputmode="decimal" style="width:70px">
+        <input type="number" id="keyMoney" placeholder="0" min="0" step="0.5" inputmode="decimal" style="width:70px">
         <span class="unit">ヶ月</span>
       </div>
     </div>
@@ -379,10 +379,10 @@ body {
   var contactBar = document.getElementById('contactBar');
   var contactLink = document.getElementById('contactLink');
 
-  if (params.get('rent')) rentInput.value = params.get('rent');
-  if (params.get('admin')) adminInput.value = params.get('admin');
-  if (params.get('deposit')) depositInput.value = params.get('deposit');
-  if (params.get('key')) keyInput.value = params.get('key');
+  if (params.has('rent')) rentInput.value = params.get('rent');
+  if (params.has('admin')) adminInput.value = params.get('admin');
+  if (params.has('deposit')) depositInput.value = params.get('deposit');
+  if (params.has('key')) keyInput.value = params.get('key');
   var name = params.get('name');
   var room = params.get('room');
   if (name) {
@@ -401,6 +401,7 @@ body {
   }
 
   function calc() {
+    var isEmpty = rentInput.value === '' && adminInput.value === '';
     var rent = Number(rentInput.value) || 0;
     var admin = Number(adminInput.value) || 0;
     var dep = Number(depositInput.value) || 0;
@@ -434,19 +435,31 @@ body {
     var fire = 1100;
     var support = 1100;
 
-    document.getElementById('advanceRent').textContent = fmt(advanceRent);
-    document.getElementById('depositAmount').textContent = fmt(depositAmt);
-    document.getElementById('depositDetail').textContent = '賃料 × ' + dep + 'ヶ月';
-    document.getElementById('keyAmount').textContent = fmt(keyAmt);
-    document.getElementById('keyDetail').textContent = '賃料 × ' + key + 'ヶ月';
-    document.getElementById('brokerFee').textContent = fmt(broker);
-    document.getElementById('guaranteeFee').textContent = fmt(guarantee);
-    document.getElementById('fireFee').textContent = fmt(fire);
-    document.getElementById('supportFee').textContent = fmt(support);
-
-    var total = proRata + advanceRent + depositAmt + keyAmt + broker + guarantee + fire + support;
-    document.getElementById('totalAmount').innerHTML =
-      '<span class="yen">¥</span>' + Math.floor(total).toLocaleString('ja-JP');
+    if (isEmpty) {
+      document.getElementById('advanceRent').textContent = '-';
+      document.getElementById('depositAmount').textContent = '-';
+      document.getElementById('depositDetail').textContent = '賃料 × 敷金月数';
+      document.getElementById('keyAmount').textContent = '-';
+      document.getElementById('keyDetail').textContent = '賃料 × 礼金月数';
+      document.getElementById('brokerFee').textContent = '-';
+      document.getElementById('guaranteeFee').textContent = '-';
+      document.getElementById('fireFee').textContent = fmt(fire);
+      document.getElementById('supportFee').textContent = fmt(support);
+      document.getElementById('totalAmount').innerHTML = '<span class="yen">¥</span>-';
+    } else {
+      document.getElementById('advanceRent').textContent = fmt(advanceRent);
+      document.getElementById('depositAmount').textContent = fmt(depositAmt);
+      document.getElementById('depositDetail').textContent = '賃料 × ' + dep + 'ヶ月';
+      document.getElementById('keyAmount').textContent = fmt(keyAmt);
+      document.getElementById('keyDetail').textContent = '賃料 × ' + key + 'ヶ月';
+      document.getElementById('brokerFee').textContent = fmt(broker);
+      document.getElementById('guaranteeFee').textContent = fmt(guarantee);
+      document.getElementById('fireFee').textContent = fmt(fire);
+      document.getElementById('supportFee').textContent = fmt(support);
+      var total = proRata + advanceRent + depositAmt + keyAmt + broker + guarantee + fire + support;
+      document.getElementById('totalAmount').innerHTML =
+        '<span class="yen">¥</span>' + Math.floor(total).toLocaleString('ja-JP');
+    }
   }
 
   [rentInput, adminInput, depositInput, keyInput].forEach(function(el) {
