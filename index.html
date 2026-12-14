@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>初期費用シミュレーター</title>
 <meta name="claude:search" content="賃貸物件の初期費用を自動計算するシミュレーター。賃料・管理費・敷金・礼金などを入力すると、仲介手数料・火災保険・保証会社費用を含めた総額を即座に表示する電卓ツール。">
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXHRK4BYJX"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXHRK4BYJX"></script>
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -372,6 +372,10 @@ body {
     ※ このシミュレーションは概算です。実際の初期費用は物件や契約条件により異なる場合があります。鍵交換費用等は含まれておりません。詳しくはお気軽にお問い合わせください。
   </div>
 
+  <div class="contact-bar" id="backBar" style="display:none">
+    <a href="#" id="backLink" onclick="history.back();return false;">← 物件ページに戻る</a>
+  </div>
+
   <div class="contact-bar" id="contactBar" style="display:none">
     <a id="contactLink" href="#">この物件について問い合わせる</a>
   </div>
@@ -406,7 +410,11 @@ body {
     label.textContent = text;
     contactLink.href = 'https://tadaima.house/inquiry/?title=' + encodeURIComponent(decoded + 'に興味があります');
     contactBar.style.display = '';
-  } else {
+  }
+  if (document.referrer && document.referrer !== location.href) {
+    document.getElementById('backBar').style.display = '';
+  }
+  if (!name) {
     label.textContent = '物件ごとの初期費用を概算できます';
   }
 
